@@ -970,8 +970,9 @@ function misbehave(dt){const L=LEVELS[G.level],t=G.wallT,play=G.state==='play';i
 function unlock(b){const n=bricks.filter(k=>k.alive&&k.kind===9).length;Snd.clang();shake(.35);wave(b.x,b.y,.05);sparks(b.x,b.y,30,[1.4,.8,.2],14);
   for(const k of bricks)if(k.alive&&k.kind===8){k.flash=.8;k.vz-=rnd(2,7)}
   if(n)return void pop(`${n} ${n>1?'LOCKS':'LOCK'} LEFT`,0,-3,.95,'#ffd45a',{life:1.3,vy:.3,slot:'mid'});
-  pop('THE VAULT IS OPEN!',0,-3,1.25,'#ffd45a',{life:1.8,vy:.3,slot:'mid'});Snd.reveal(3);freeze(.07);shake(.6);flash('#ffd45a',.2);G.punch=1;
-  bricks.filter(k=>k.alive&&k.kind===8).sort((p,q)=>q.y-p.y||abs(p.x)-abs(q.x)).forEach((k,i)=>after(.25+i*.035,()=>{if(!k.alive)return;crumble(k);if(!k.ghost)Snd.clang();G.mult++;shake(.05);if(G.left<=0)wallDone(k)}))}
+  pop('THE VAULT IS OPEN!',0,-3,1.25,'#ffd45a',{life:1.8,vy:.3,slot:'mid'});Snd.reveal(3);freeze(.07);shake(.6);flash('#ffd45a',.2);G.punch=1;openVault()}
+// the iron falls plate by plate; losing a ball stops it, so the next ball starts it again
+function openVault(){bricks.filter(k=>k.alive&&k.kind===8).sort((p,q)=>q.y-p.y||abs(p.x)-abs(q.x)).forEach((k,i)=>after(.25+i*.035,()=>{if(!k.alive)return;crumble(k);if(!k.ghost)Snd.clang();G.mult++;shake(.05);if(G.left<=0)wallDone(k)}))}
 function sporeDead(b){puff(b.x,b.y,8,1.6);for(let i=0;i<26;i++){const a=rnd(0,2*PI),v=rnd(1,7);P.add(b.x,b.y,.6,cos(a)*v,sin(a)*v,rnd(0,3),rnd(.5,1.2),.2,.04,.5,1.5,.12,0,2.2,-.6)}
   const n=bricks.filter(k=>k.alive&&k.kind===10).length;pop(n?`${n} ${n>1?'SPORES':'SPORE'} LEFT`:'NO MORE SPORES!',0,-3,.95,'#c6f06a',{life:1.3,vy:.3,slot:'mid'})}
 
@@ -1007,7 +1008,9 @@ function bank(x,y,k=1){if(G.pot<=0){G.combo=0;return}
   G.pot=0;G.combo=0;G.mult=max(heat0(),floor(G.mult*(1-.75*.5**has('insul')/max(1,balls.length**.8))))}
 
 /* ---------- flow ---------- */
-function clearBits(){drops.forEach(d=>scene.remove(d.g));drops=[];shots=[];ducks=[];timers=[];hole=null;lobs=[];bees=[];saws=[];paws=[];jets=[];G.fx={};G.armed=0;pad.laserOn=false;Snd.laser(false)}
+// a brick in the black hole can't be hit, so whenever the hole goes early its bricks fly back to their places
+function release(){for(const b of bricks)if(b.ghost){b.ghost=false;if(b.sx!==undefined){b.ox+=b.sx-b.x;b.oy+=b.sy-b.y}b.sx=b.sy=undefined;b.suck=null;b.vx=b.vy=b.vr=0;b.rz-=2*PI*round(b.rz/(2*PI))}hole=null}
+function clearBits(){release();drops.forEach(d=>scene.remove(d.g));drops=[];shots=[];ducks=[];timers=[];lobs=[];bees=[];saws=[];paws=[];jets=[];G.fx={};G.armed=0;pad.laserOn=false;Snd.laser(false)}
 function newBall(){const n=1+has('twins');balls=Array.from({length:n},(_,i)=>({x:pad.x,y:PY+.9,vx:0,vy:1,stuck:{o:(i-(n-1)/2)*.95,t:0,serve:true},pierce:0,sq:new Spring(1,300,12),em:0}));balls.forEach(b=>{b.sq.v=9});if(G.state==='play')G.state='serve'}
 const FIRST={wide:1,split:1,gun:1};
 // everything that resets with a wall
@@ -1019,10 +1022,10 @@ function start(attract){Market.on=false;Market.clear();if(!attract)store.set('ru
   G.snap={coins:0,score:0,fresh:[]};reset();card(attract?(document.body.dataset.card==='book'?'book':'menu'):'')}
 function startLevel(i){G.level=i;G.snap={coins:G.coins,score:G.score,fresh:[...G.fresh]};reset();card('')}
 function retry(){G.score=G.shown=floor(G.snap.score/2);G.coins=G.snap.coins;G.fresh=[...G.snap.fresh];G.lives=3;reset();card('')}
-function loseLife(){const lost=G.pot*G.mult,kin=has('kintsugi');G.lives--;G.smashed++;clearBits();Snd.lose();shake(.85);freeze(.1);flash('#ff3a12',.28);G.grey=.85;G.ca=.012;wave(0,PIT,.07,.8);fireburst(pad.x,PIT+1,30,1.6);pad.mood=-1.5;
+function loseLife(){const lost=G.pot*G.mult,kin=has('kintsugi');G.lives--;G.smashed++;if(hole)sparks(hole.x,hole.y,30,[1.3,.6,2],14);clearBits();Snd.lose();shake(.85);freeze(.1);flash('#ff3a12',.28);G.grey=.85;G.ca=.012;wave(0,PIT,.07,.8);fireburst(pad.x,PIT+1,30,1.6);pad.mood=-1.5;
   if(lost>0){pop('POT SMASHED -'+fmt(lost),0,-3,1,'#ff8a6a',{life:1.6,vy:-.6});smashPot();if(kin){const back=floor(lost*.5*kin);G.score+=back;G.scoreFire=.8;after(.45,()=>{pop('KINTSUGI! +'+fmt(back),0,-1.4,1,'#ffd45a',{life:1.6,vy:.3});Snd.gold()})}}G.pot=0;G.mult=heat0();G.combo=0;
   if(G.attract){after(.8,()=>start(true));return}
-  if(G.lives>0)after(.9,newBall);else{G.state='over';after(1.3,()=>endCard(false))}}
+  if(G.lives>0)after(.9,()=>{newBall();if(bricks.some(b=>b.alive&&b.kind===8)&&!bricks.some(b=>b.alive&&b.kind===9))openVault()});else{G.state='over';after(1.3,()=>endCard(false))}}
 function win(b){G.state='clear';G.focus={x:b.x,y:b.y};G.slowT=.12;Snd.win();Snd.laser(false);G.fx={};shake(.9);flash('#ffe9b0',.32);wave(b.x,b.y,.1,.7);fireburst(b.x,b.y,50,1.8);sparks(b.x,b.y,80,[1.4,.9,.3],20);boomGlow(b.x,b.y,900);
   after(.16,()=>{G.slowT=1;G.focus=null;pop('WALL DOWN!',0,3,3,'#ffd23f',{life:3,vy:.2,wave:.45,wob:.06});bank(0,-1,1);G.mult=heat0()});
   for(let i=0;i<9;i++)after(.35+i*.22,()=>{const x=rnd(-8,8),y=rnd(-3,10);fireburst(x,y,16,1.1);sparks(x,y,40,lin(pick(['#2f66ec','#6fd0aa','#f5a51f','#d3372b','#fff0c8'])),15);wave(x,y,.03);shake(.16);boomGlow(x,y,260);Snd.boom(.35)});
