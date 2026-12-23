@@ -221,7 +221,7 @@ class Spring{constructor(v=0,k=300,d=16){this.x=this.to=v;this.v=0;this.k=k;this
 /* ---------- data ---------- */
 const W=20,HW=10,HH=12,PY=-9.9,COLS=13,BW=1.5,BH=.82,TOP=10.3,PIT=-12.6;
 // letters are glazes (each wall has its own) · # follows the drips · S stoneware, 2 hits · H porcelain, 3 hits · B bomb
-// G gold (heat ×1.5) · P always drops an upgrade · C holds a coin · E ember: drops a hot coal, dodge it
+// G gold (heat ×1.5) · P always drops an upgrade · C holds a coin · E ember: drops a hot coal, dodge it (with breath, it spits them too)
 // I iron: nothing breaks it until every K lock is gone · M spore: grows broken bricks back
 // L lamp: lights up a dark wall · Q the golem's heart: at most 3 damage a hit
 // A wall can also have: tip (one line shown before the serve) · more (walls that follow once `at` bricks are left)
@@ -299,7 +299,7 @@ const LEVELS=[
           'oooooGoGooooo',
           'rrCrrrPrrrCrr',
           '.rrrHHHHHrrr.',
-          '..ooooPoooo..',
+          '..oooEPEooo..',
           '...BrrrrrB...']]},
  // three rings that turn against each other
  {name:"The potter's wheel",gl:{b:['#2c6fb8',50],o:['#f0a63a',40],r:['#cf4a2c',50],w:['#e2d3ae',40],t:['#2fa39a',40]},bg:[.085,.036,.012],
@@ -980,7 +980,10 @@ const near=(x,y,r)=>bricks.filter(b=>b.alive&&!b.ghost&&b.kind!==8&&hypot(b.x-x,
 function ripple(x,y,p,r=5){for(const b of bricks){if(!b.alive)continue;const dx=b.x-x,dy=b.y-y,d=hypot(dx,dy);if(d>r||d<.01)continue;const k=(1-d/r)**2*p;b.vx+=dx/d*k*4.5;b.vy+=dy/d*k*4.5;b.vz-=k*6;b.vr+=rnd(-1,1)*k*3}}
 function shatter(b,dx,dy,hot){const n=shards.length>320?4:b.kind===1?8:6;for(let i=0;i<n;i++){if(shards.length>=500)shards.shift();
     const front=random()<.02;shards.push({x:b.x+rnd(-.6,.6),y:b.y+rnd(-.3,.3),z:rnd(-.4,0),vx:rnd(-5,5)+dx*4,vy:rnd(-2,6)+dy*4,vz:front?rnd(8,14):rnd(-3,1),rx:rnd(0,6),ry:rnd(0,6),wx:rnd(-12,12),wy:rnd(-12,12),s:rnd(.14,.34),sy:rnd(.5,1),t:0,life:rnd(.6,1.2),c:b.col,h:hot?1:.25})}}
-function hit(b,dmg,src,dx=0,dy=0){if(!b.alive||b.ghost||b.in<0.4)return false;if(b.kind===8){b.flash=.45;Snd.tink();if(random()<.5)sparks(b.x-sign(dx)*.7,b.y-sign(dy)*.4,4,[1.2,1.1,.9],8);return false}if(G.fx.slow>0&&lv('slow')>2)dmg*=2;if(b.ice)dmg=9;if(b.kind===12)dmg=min(dmg,3);b.hp-=dmg;b.flash=1;if(LEVELS[G.level].dark)glimmer(b.x,b.y);
+// how hard a ball hits, and what a hit really takes off a brick
+const power=b=>(G.fx.fire>0||G.fx.cannon>0||b.pierce>0?3:1)+has('heavy')+floor((b.fat||0)*4);
+const bite=(b,dmg)=>{if(G.fx.slow>0&&lv('slow')>2)dmg*=2;if(b.ice)dmg=9;return b.kind===12?min(dmg,3):dmg};
+function hit(b,dmg,src,dx=0,dy=0){if(!b.alive||b.ghost||b.in<0.4)return false;if(b.kind===8){b.flash=.45;Snd.tink();if(random()<.5)sparks(b.x-sign(dx)*.7,b.y-sign(dy)*.4,4,[1.2,1.1,.9],8);return false}dmg=bite(b,dmg);b.hp-=dmg;b.flash=1;if(LEVELS[G.level].dark)glimmer(b.x,b.y);
   ripple(b.x,b.y,src==='ball'?.8:.4,4.5);
   if(b.hp<=0){kill(b,src,dx,dy);return true}
   b.crack=1-b.hp/b.maxhp;Snd.clink();sparks(b.x,b.y,6,[1,.8,.5],6);G.pot+=5;G.quiet=0;if(b.kind===12)heartHit(b,dmg);return false}
@@ -1240,8 +1243,10 @@ function misbehave(dt){const L=LEVELS[G.level],t=G.wallT,play=G.state==='play';i
   if(L.egg&&!G.second){G.emberT-=dt;if(G.emberT<=0){G.emberT=rnd(2.6,4.5);const x=rnd(-2,2),y=rnd(4,8);ripple(x,y,1.5,4.5);Snd.knock();shake(.1)}}
   // the phoenix: feathers glow, then fall as coals
   if(L.embers?.[G.second]){G.emberT-=dt;if(G.emberT<=0){G.emberT=L.embers[G.second]*rnd(.85,1.15);const q=shuffle(alive()).slice(0,1+G.second);if(q.length)Snd.whoosh();q.forEach((b,i)=>{b.burn=.95;after(.7+i*.12,()=>{if(b.alive&&G.state==='play'){b.flash=1;lobs.push({k:'coal',x:b.x,y:b.y-.4,vx:clamp((pad.x-b.x)*.22,-3,3)+rnd(-1,1),vy:-1.5,g:2.6,s:.46,t:0})}})})}}
-  if(L.breath&&!(L.golem&&G.second)){G.breath=(G.breath??7)-dt;const jaw=bricks.filter(b=>b.alive&&b.r>=7&&b.r<=10&&abs(b.x)<5);if(G.breath<1.1&&jaw.length)for(let i=0;i<2;i++)P.add(rnd(-3,3),by(9)+rnd(-.5,.5),.6,rnd(-1,1),rnd(-2,1),1,.35,.7,.1,2.4,.7,.1,.1,1,-3);
-    if(G.breath<=0){G.breath=rnd(6.5,9.5);if(jaw.length){Snd.roar();shake(.45);for(const x of[-1.6,1.6])lobs.push({k:'coal',x,y:by(10),vx:clamp((pad.x-x)*.35,-3.5,3.5)+rnd(-1.5,1.5),vy:-3,g:2.4,s:.5,t:0})}}}
+  // fire breath: every ember brick still standing spits its own coal
+  if(L.breath&&!(L.golem&&G.second)){const maws=bricks.filter(b=>b.alive&&!b.ghost&&b.kind===6&&b.in>=1);G.breath=maws.length?G.breath-dt:7;
+    if(G.breath<1.1)for(const b of maws)P.add(b.x+rnd(-.6,.6),b.y-rnd(0,.5),.6,rnd(-1,1),rnd(-2,1),1,.35,.7,.1,2.4,.7,.1,.1,1,-3);
+    if(G.breath<=0){G.breath=rnd(6.5,9.5);Snd.roar();shake(.45);for(const b of maws)lobs.push({k:'coal',x:b.x,y:b.y-.4,vx:clamp((pad.x-b.x)*.35,-3.5,3.5)+rnd(-1.5,1.5),vy:-3,g:2.4,s:.5,t:0})}}
 }
 function unlock(b){const n=bricks.filter(k=>k.alive&&k.kind===9).length;Snd.clang();shake(.35);wave(b.x,b.y,.05);sparks(b.x,b.y,30,[1.4,.8,.2],14);
   for(const k of bricks)if(k.alive&&k.kind===8){k.flash=.8;k.vz-=rnd(2,7)}
@@ -1400,7 +1405,7 @@ function launch(b){const c=b.stuck.serve?0:clamp(b.stuck.t/.9);b.vx=clamp(b.stuc
 const releaseAll=()=>{if(G.state==='serve'||G.state==='play')balls.forEach(b=>b.stuck&&launch(b))};
 function struck(br,b,nx,ny){const hot=G.fx.fire>0,big=G.fx.cannon>0,through=hot||b.pierce>0;
   if(G.armed>0&&!br.kind){G.armed--;const same=alive().filter(o=>o.gz===br.gz&&o!==br);flash('#'+C.setRGB(...br.col).getHexString(),.3);wave(br.x,br.y,.08,1);shake(.5);freeze(.08);Snd.reveal(2);pop('COLOUR POP!',0,-3,1.2,'#ffffff',{life:1.2,vy:.3,slot:'mid'});same.forEach(o=>after(.06+hypot(o.x-br.x,o.y-br.y)*.05,()=>hit(o,9,'boom',0,.3)))}
-  const dead=hit(br,(hot||big||b.pierce>0?3:1)+has('heavy')+floor((b.fat||0)*4),'ball',b.vx,b.vy);if(b.pierce>0&&dead)b.pierce--;onBrick(b,br,dead);
+  const dead=hit(br,power(b),'ball',b.vx,b.vy);if(b.pierce>0&&dead)b.pierce--;onBrick(b,br,dead);
   if(big){shake(.16);wave(b.x,b.y,.022);puff(b.x,b.y,5,1.3);Snd.boom(.4);near(b.x,b.y,at('cannon',2.1,2.7,3.3)).slice(0,at('cannon',5,8,12)).forEach((o,i)=>after(.02+i*.02,()=>hit(o,1,'boom',b.vx,b.vy)))}
   if(hot){fireburst(br.x,br.y,5,.8);if(dead)near(br.x,br.y,2.5).filter(o=>!(o.burn>.5)).slice(0,at('fire',0,1,2)).forEach((o,i)=>{o.burn=.9;after(.28+i*.1,()=>{if(o.alive){fireburst(o.x,o.y,6,.8);hit(o,1,'burn',0,.3)}})})}
   if(G.fx.zap>0&&!b.zapT){b.zapT=.12;let from=br;near(br.x,br.y,at('zap',5.2,5.2,7.5)).slice(0,at('zap',3,5,8)).forEach((o,i)=>{const f=from;from=o;after(.03+i*.055,()=>{if(o.alive){bolt(f.x,f.y,o.x,o.y);Snd.zap();boomGlow(o.x,o.y,130,'#5ac8ff');hit(o,1,'zap')}})})}
@@ -1482,8 +1487,8 @@ function sim(dt,rdt){
   for(const b of bricks)if(b.burn>0&&!(pad.laserOn&&lit(b)))b.burn=max(0,b.burn-dt*1.2);
   // balls
   if(balls.length){const had=balls.length;balls=balls.filter(b=>G.state==='clear'?(stepFree(b,dt),true):stepBall(b,dt));if(!balls.length&&had&&live)loseLife()}
-  // last brick: hold your breath
-  let clutch=false;if(G.left===1&&G.state==='play'&&G.clutch>0){const t=bricks.find(b=>b.alive);if(t.kind!==12||t.hp<4)for(const b of balls){const dx=t.x-b.x,dy=t.y-b.y,d=hypot(dx,dy);if(!b.stuck&&d<4.6&&(b.vx*dx+b.vy*dy)/d>.9){clutch=true;G.focus={x:t.x,y:t.y}}}}
+  // last brick: hold your breath, but only for a ball that would really break it
+  let clutch=false;if(G.left===1&&G.state==='play'&&G.clutch>0){const t=bricks.find(b=>b.alive);if(!t.ghost&&t.kind!==8)for(const b of balls){const dx=t.x-b.x,dy=t.y-b.y,d=hypot(dx,dy);if(!b.stuck&&d<4.6&&t.hp<=bite(t,power(b))&&(b.vx*dx+b.vy*dy)/d>.9){clutch=true;G.focus={x:t.x,y:t.y}}}}
   if(G.state==='play'){if(G.wasClutch&&!clutch){G.clutch--;G.focus=null}G.wasClutch=clutch;G.slowT=clutch?.2:1}
   // black hole
   if(hole){const h=hole;h.t+=dt;h.p=h.t<.5?outBack(h.t/.5):h.t>2.5?max(0,1-(h.t-2.5)/.25):1;G.trauma=max(G.trauma,.16*h.p);
