@@ -15,7 +15,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Rubik:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Rubik:wght@500;700&display=swap" rel="stylesheet" id="fonts" media="print" onload="this.media='all'">
 <style>
 :root{--clay:#35170f;--clay2:#5a2a1b;--deep:#1c0b07;--cream:#f9e9c9;--cobalt:#2a5fe0;--ox:#cf3027;--ochre:#f4a722;
   --num:"Dela Gothic One","Arial Black",Impact,sans-serif;--txt:Rubik,system-ui,sans-serif;color-scheme:dark}
@@ -135,14 +135,38 @@ body.reveal #reveal{display:grid;animation:pop .35s cubic-bezier(.2,1.8,.4,1)}
 dl{margin:0;display:grid;grid-template-columns:auto auto;gap:6px 28px;font-size:18px}
 dt{text-align:left}dd{margin:0;text-align:right;font-family:var(--num)}
 #endscore{font:400 clamp(40px,11vw,84px)/1 var(--num);color:var(--ochre);text-shadow:0 5px 0 #7a1712}
-#msg{position:fixed;inset:auto 0 45%;text-align:center;z-index:1;font:400 24px var(--num)}
-@media(prefers-reduced-motion:reduce){h1 span,#active li,#purse.hop,#kit.hop li,#mkPurse.no,body.reveal #reveal{animation:none}}
+
+/* ---------- loading: covers everything until the first frame is on screen ---------- */
+#load{position:fixed;inset:0;z-index:9;display:grid;place-content:center;justify-items:center;gap:18px;padding:20px;text-align:center;background:radial-gradient(ellipse at 50% 50%,#32160d,#140806 75%);transition:opacity .35s}
+#load.done{opacity:0;pointer-events:none}
+#load>*{animation:come .3s .15s both}@keyframes come{from{opacity:0}}
+#load p{margin:0;font-weight:700;font-size:17px;max-width:34ch}
+.hop{position:relative;width:132px;height:112px}
+.hop i{position:absolute;left:0;bottom:0;width:132px;height:32px;border-radius:16px;background:linear-gradient(90deg,var(--ox) 23%,#f0cf90 23% 77%,var(--ox) 77%);box-shadow:inset 0 -7px 0 #0003,inset 0 4px 0 #fff3}
+.hop i:first-child{left:56px;bottom:32px;width:20px;height:20px;border-radius:50%;background:#fff4dc;box-shadow:0 0 20px 4px #ffa84a;animation:hopup .46s cubic-bezier(.2,.65,.45,1) infinite alternate}@keyframes hopup{to{transform:translateY(-58px)}}
+.hop b{position:absolute;top:4px;left:44px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 50% 28%,var(--deep) 4.5px,#fff 5px)}.hop b+b{left:68px}
+.bar{width:190px;height:12px;border-radius:6px;background:#0008;overflow:hidden}.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--ox),var(--ochre));transform:translateX(-100%);transition:transform .35s}
+#load.bad .bar,#load.bad .hop i:first-child{display:none}#load.bad .hop{height:32px}#load.bad .hop b{transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){h1 span,#active li,#purse.hop,#kit.hop li,#mkPurse.no,body.reveal #reveal,.hop i:first-child{animation:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.core.min.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/postprocessing/EffectComposer.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/postprocessing/RenderPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/postprocessing/ShaderPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/postprocessing/UnrealBloomPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/postprocessing/Pass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/postprocessing/MaskPass.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/shaders/CopyShader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/shaders/LuminosityHighPassShader.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/geometries/RoundedBoxGeometry.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/environments/RoomEnvironment.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/utils/BufferGeometryUtils.js">
 </head>
-<body data-card="menu">
+<body data-card="">
+<div id="load" role="status"><div class="hop" aria-hidden="true"><i></i><i><b></b><b></b></i></div><p>Heating the kiln…</p><div class="bar" aria-hidden="true"><i></i></div><button class="big" id="bReload" type="button" hidden>Try again</button></div>
 <canvas id="gl"></canvas>
-<p id="msg">Heating the kiln…</p>
 
 <ul id="active" aria-label="Running upgrades"></ul>
 <nav id="tools">
@@ -194,7 +218,20 @@ dt{text-align:left}dd{margin:0;text-align:right;font-family:var(--num)}
              hud · camera+draw · night market · input · boot
    ============================================================ */
 const $=s=>document.querySelector(s);
-const fail=m=>{$('#msg').style.display='';$('#msg').textContent=m};
+/* ---------- loading ---------- */
+const loadEl=$('#load'),loadSay=m=>{loadEl.querySelector('p').textContent=m};
+// the first thing that goes wrong is the one to show
+const fail=m=>{if(loadEl.classList.contains('bad'))return;clearTimeout(slowLoad);loadEl.classList.add('bad');loadSay(m);$('#bReload').hidden=false};
+const slowLoad=setTimeout(()=>loadSay('Still heating the kiln. The connection looks slow.'),8000),oops=()=>fail('The kiln did not light. Something went wrong while starting.');
+addEventListener('error',oops);$('#bReload').onclick=()=>location.reload();
+// the bar follows the bytes of the 3D library, about 808 kB unpacked; the last bit is building the scene
+const heatTo=v=>{loadEl.querySelector('.bar i').style.transform=`translateX(${(v-1)*100}%)`};let bytes=0;
+const arrivals=new PerformanceObserver(l=>{for(const e of l.getEntries())if(e.name.includes('/three@'))bytes+=e.decodedBodySize;heatTo(Math.min(.9,bytes/808e3))});arrivals.observe({type:'resource',buffered:true});
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+// lettering is worth a short wait, but never holds the game up
+const lettering=new Promise(r=>{const l=$('#fonts');if(l.media==='all')return r();l.addEventListener('load',r);l.addEventListener('error',r)}).then(()=>Promise.all(['84px "Dela Gothic One"','500 17px Rubik','700 17px Rubik'].map(f=>document.fonts.load(f)))).catch(()=>{});
+async function ready(){arrivals.disconnect();heatTo(1);await Promise.race([lettering,wait(1500)]);clearTimeout(slowLoad);removeEventListener('error',oops);loadEl.classList.add('done');setTimeout(()=>loadEl.remove(),400)}
+
 let THREE,EffectComposer,RenderPass,ShaderPass,UnrealBloomPass,RoundedBoxGeometry,RoomEnvironment,mergeGeometries;
 try{
   [THREE,{EffectComposer},{RenderPass},{ShaderPass},{UnrealBloomPass},{RoundedBoxGeometry},{RoomEnvironment},{mergeGeometries}]=await Promise.all([
@@ -202,7 +239,7 @@ try{
     import('three/addons/postprocessing/ShaderPass.js'),import('three/addons/postprocessing/UnrealBloomPass.js'),
     import('three/addons/geometries/RoundedBoxGeometry.js'),import('three/addons/environments/RoomEnvironment.js'),
     import('three/addons/utils/BufferGeometryUtils.js')]);
-}catch(e){fail('The 3D library did not load. Check the connection and reload.');throw e}
+}catch(e){fail('The 3D library did not load. Check your connection, then try again.');throw e}
 
 /* ---------- helpers ---------- */
 const {sin,cos,abs,min,max,floor,ceil,round,hypot,PI,random,exp,log10,sign}=Math;
@@ -1731,6 +1768,8 @@ const Market={on:false,packs:[],cost:2,opening:null,hover:-1,ptr:[0,0],k:80,s:1,
   kit(){const o=Object.keys(G.own),li=k=>`<li><button type="button" data-k="${k}" aria-label="${UP[k].n}, level ${G.own[k]} of ${UP[k].mx}">${iconSVG(UP[k])}${G.own[k]>1?`<b${G.own[k]>=UP[k].mx?' class="max"':''}>${G.own[k]}</b>`:''}</button></li>`,a=o.filter(k=>!UP[k].p),c=o.filter(k=>UP[k].p);$('#kit').classList.toggle('many',o.length>12);$('#kit').innerHTML=`<div><span>Falling</span><ul>${a.map(li).join('')}</ul></div>${c.length?`<div><span>Charms</span><ul>${c.map(li).join('')}</ul></div>`:''}`},
   // a card above the icon with everything its levels do
   info(b){const e=$('#lvinfo'),k=b?.dataset.k;e.hidden=!k;if(!k)return;const u=UP[k],n=G.own[k],q=b.getBoundingClientRect();e.innerHTML=`<p>${u.n}${u.mx>1?`, level ${n} of ${u.mx}`:''}</p>${ladder(k,n)}`;const w=e.offsetWidth/2+8;e.style.left=clamp(q.left+q.width/2,w,max(w,vw-w))+'px';e.style.bottom=vh-q.top+8+'px'},
+  // one look at the stall behind the loading screen, so that the first visit does not stutter. Nothing is disposed: a shader goes when its last material does
+  warm(){const g=new THREE.Group(),b=this.back=tileBack(),f=foil(b,1);this.jolt=0;mesh(bodyGeo,f,g).castShadow=true;mesh(tileFace,f,g);mesh(tileBody,std('#c99a5a',{roughness:.45}),g);mesh(tileFace,new THREE.MeshPhysicalMaterial({map:b,roughness:.2,clearcoat:1}),g);mk.add(g);this.render(0);mk.remove(g)},
   layout(){if(!this.on)return;this.k=vh/VH;mkCam.aspect=vw/vh;mkCam.updateProjectionMatrix();if(document.body.dataset.card!=='market')return;const st=$('#stage').getBoundingClientRect(),cols=[...document.querySelectorAll('#labels .lab')].map(e=>e.getBoundingClientRect());if(!cols.length)return;
     this.s=min(cols[0].width*.84/this.k/PW,(st.height-10)/this.k/(PH*1.03));this.floor=(vh/2-st.bottom)/this.k+.2;this.packs.forEach((p,i)=>{p.hx=(cols[i].left+cols[i].width/2-vw/2)/this.k;p.hy=this.floor+PH/2*this.s});shelf.position.set(0,this.floor-.2,-.2);
     this.cs=min(VH*.62/PH,vw/this.k*.62/PW);const room=vh-(vh<520?46:56)-(vh<520?118:184+24*(this.opening?UP[this.opening.p.id].mx:5));this.ts=.8*min(room*.95/this.k/TH,vw/this.k*.78/TW,VH*.66/TH);this.ty=.8*(room/2+(vh<520?46:56)-vh/2)/-this.k},
@@ -1828,17 +1867,16 @@ function book(){const f=found(),all=Object.values(UP),run=!G.attract;bookFrom=do
 for(const ev of['pointerover','focusin','click'])$('#shelves').addEventListener(ev,e=>{const b=e.target.closest('button');if(b)$('#bookinfo').innerHTML=about(UP[b.dataset.k])});
 for(const b of document.querySelectorAll('[data-go]'))b.onclick=()=>{Snd.init();b.dataset.go==='book'?book():toMenu()};
 $('#bBack').onclick=()=>{card(bookFrom);if(bookFrom==='menu')menu();$(`body>[id=${{menu:'menu',pause:'paused',end:'end'}[bookFrom]}] [data-go=book]`).focus({preventScroll:true})};
-const refit=()=>{if(document.body.dataset.card==='book')fitInfo()};addEventListener('resize',refit);document.fonts?.ready.then(refit);
+const refit=()=>{if(document.body.dataset.card==='book')fitInfo()};addEventListener('resize',refit);
 
 /* ---------- boot ---------- */
 $('#title').innerHTML='<span aria-hidden="true">'+['Kiln','Time'].map((w,k)=>[...w].map((c,i)=>`<span style="--i:${i+k*4}">${c}</span>`).join('')).join('</span> <span aria-hidden="true" style="animation:none">')+'</span>';
-drawAtlas();document.fonts?.load('84px "Dela Gothic One"',CHARS).then(drawAtlas,()=>{});
-pr=min(2,devicePixelRatio||1);start(true);layout();menu();addEventListener('resize',layout);document.fonts?.ready.then(layout);
-$('#msg').style.display='none';
+drawAtlas();lettering.then(()=>document.fonts.load('84px "Dela Gothic One"',CHARS)).then(()=>{drawAtlas();refit();layout()},()=>{});
+pr=min(2,devicePixelRatio||1);start(true);layout();menu();addEventListener('resize',layout);Market.warm();
 window.kiln={G,UP,give,hit,start,pad,drawOnce:()=>draw(1/60),get balls(){return balls},get bricks(){return bricks},get drops(){return drops},get coins(){return coins},get lobs(){return lobs},get shots(){return shots},get ducks(){return ducks},get bees(){return bees},get saws(){return saws},Toy,get hole(){return hole},gain,secs,lasts,beamsAt,ballR,P,smashPot,Market,LEVELS,GRADE,RAR,THEME,startLevel,retry,bank,win,endCard,layout,store,
   // headless playtest: advance the rules without drawing
   run(sec){G.fast=true;for(let i=0;i<sec*60&&document.body.dataset.card!=='end'&&!Market.on;i++){T+=1/60;G.slow=1;G.freeze=0;sim(1/60,1/60);pops=pops.slice(-20)}G.fast=false}};
-requestAnimationFrame(t=>{last=t;frame(t)});
+requestAnimationFrame(t=>{last=t;frame(t);requestAnimationFrame(ready)});
 </script>
 </body>
 </html>
