@@ -9,9 +9,12 @@ A brick-breaking roguelite for the browser. A googly-eyed clay paddle, a wall of
 ## How it works
 
 - Bricks fill the **pot** and streaks raise the **heat**. Catch the ball to cash in pot × heat. Lose your last ball and the pot shatters.
-- There are ten walls, each with its own layout. Later ones have tricks: turning rings, spores that grow bricks back, a locked vault, a descending press and a three-stage phoenix.
+- There are fifteen walls, each with its own layout. Later ones have tricks: turning rings, spores that grow bricks back, a locked vault, a descending press and a three-stage phoenix.
+- After the phoenix come a landslide, a wall in the dark, a marching army, two ovens you can only enter through portals, and a golem that has been watching you all along.
 - Between walls you spend coins on foil packs at the night market. What you pull starts falling from bricks, or stays on for good if it is a charm.
-- There are 45 upgrades. Get one you already own and it levels up.
+- There are 90 upgrades. Get one you already own and it levels up.
+
+![The golem, taking a punch](media/golem.jpg)
 
 ![The night market](media/market.jpg)
 
