@@ -141,13 +141,13 @@ dt{text-align:left}dd{margin:0;text-align:right;font-family:var(--num)}
 #load.done{opacity:0;pointer-events:none}
 #load>*{animation:come .3s .15s both}@keyframes come{from{opacity:0}}
 #load p{margin:0;font-weight:700;font-size:17px;max-width:34ch}
-.hop{position:relative;width:132px;height:112px}
-.hop i{position:absolute;left:0;bottom:0;width:132px;height:32px;border-radius:16px;background:linear-gradient(90deg,var(--ox) 23%,#f0cf90 23% 77%,var(--ox) 77%);box-shadow:inset 0 -7px 0 #0003,inset 0 4px 0 #fff3}
-.hop i:first-child{left:56px;bottom:32px;width:20px;height:20px;border-radius:50%;background:#fff4dc;box-shadow:0 0 20px 4px #ffa84a;animation:hopup .46s cubic-bezier(.2,.65,.45,1) infinite alternate}@keyframes hopup{to{transform:translateY(-58px)}}
-.hop b{position:absolute;top:4px;left:44px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 50% 28%,var(--deep) 4.5px,#fff 5px)}.hop b+b{left:68px}
+.hopper{position:relative;width:132px;height:112px}
+.hopper i{position:absolute;left:0;bottom:0;width:132px;height:32px;border-radius:16px;background:linear-gradient(90deg,var(--ox) 23%,#f0cf90 23% 77%,var(--ox) 77%);box-shadow:inset 0 -7px 0 #0003,inset 0 4px 0 #fff3}
+.hopper i:first-child{left:56px;bottom:32px;width:20px;height:20px;border-radius:50%;background:#fff4dc;box-shadow:0 0 20px 4px #ffa84a;animation:hopup .46s cubic-bezier(.2,.65,.45,1) infinite alternate}@keyframes hopup{to{transform:translateY(-58px)}}
+.hopper b{position:absolute;top:4px;left:44px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 50% 28%,var(--deep) 4.5px,#fff 5px)}.hopper b+b{left:68px}
 .bar{width:190px;height:12px;border-radius:6px;background:#0008;overflow:hidden}.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,var(--ox),var(--ochre));transform:translateX(-100%);transition:transform .35s}
-#load.bad .bar,#load.bad .hop i:first-child{display:none}#load.bad .hop{height:32px}#load.bad .hop b{transform:rotate(180deg)}
-@media(prefers-reduced-motion:reduce){h1 span,#active li,#purse.hop,#kit.hop li,#mkPurse.no,body.reveal #reveal,.hop i:first-child{animation:none}}
+#load.bad .bar,#load.bad .hopper i:first-child{display:none}#load.bad .hopper{height:32px}#load.bad .hopper b{transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){h1 span,#active li,#purse.hop,#kit.hop li,#mkPurse.no,body.reveal #reveal,.hopper i:first-child{animation:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js">
@@ -165,7 +165,7 @@ dt{text-align:left}dd{margin:0;text-align:right;font-family:var(--num)}
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/utils/BufferGeometryUtils.js">
 </head>
 <body data-card="">
-<div id="load" role="status"><div class="hop" aria-hidden="true"><i></i><i><b></b><b></b></i></div><p>Heating the kiln…</p><div class="bar" aria-hidden="true"><i></i></div><button class="big" id="bReload" type="button" hidden>Try again</button></div>
+<div id="load" role="status"><div class="hopper" aria-hidden="true"><i></i><i><b></b><b></b></i></div><p>Heating the kiln…</p><div class="bar" aria-hidden="true"><i></i></div><button class="big" id="bReload" type="button" hidden>Try again</button></div>
 <canvas id="gl"></canvas>
 
 <ul id="active" aria-label="Running upgrades"></ul>
